@@ -1,0 +1,38 @@
+PASS  Reference case 1 {}  | loss JS -37327.141 vs PY -37327.141; net 24973.406 vs 24973.406
+PASS  Reference case 2 {"scn":"S0"}  | loss JS -3842.500 vs PY -3842.500; net 2570.792 vs 2570.792
+PASS  Reference case 3 {"scn":"S1","theta":1}  | loss JS -16710.154 vs PY -16710.154; net -2765.184 vs -2765.184
+PASS  Reference case 4 {"scn":"S3","theta":0.25,"pue":1.21,"lf":0.8}  | loss JS -42938.411 vs PY -42938.411; net 90324.792 vs 90324.792
+PASS  Reference case 5 {"scn":"S2","theta":1}  | loss JS -74654.282 vs PY -74654.282; net -12353.735 vs -12353.735
+PASS  Reference case 6 {"scn":"S2","theta":0.5,"base":"S","inc":"inc"}  | loss JS -24472.818 vs PY -24472.818; net 31414.437 vs 31414.437
+PASS  Reference case 7 {"scn":"CUSTOM","theta":0.7,"customBasis":"TWH","customValue":12}  | loss JS -23394.215 vs PY -23394.215; net 4495.725 vs 4495.725
+PASS  Reference case 8 {"scn":"CUSTOM","theta":0.3,"pue":1.8,"lf":0.5,"dom":0.6,"ny":10,"customBasis":"GROSS","customValue":2000}  | loss JS -7319.047 vs PY -7319.047; net 10.429 vs 10.429
+PASS  Reference case 9 {"scn":"S3","theta":1,"eother":60}  | loss JS -585523.781 vs PY -585523.781; net -478024.798 vs -478024.798
+PASS  Default (S2, theta=1) vs 180-sector file (-75.47 bn): within 2%  | DSS -74.65 bn
+PASS  S3 theta=1 vs file (-130.38 bn): within 2%  | DSS -128.82 bn
+PASS  S0 theta=0.1 vs file (-0.79 bn): within 3%  | DSS -0.768 bn
+PASS  G(I-B)=I  | max dev 1.11e-15
+PASS  Hawkins-Simon: G>=0  | min 4.71e-5
+PASS  Higher theta -> larger loss
+PASS  Higher PUE -> larger energy
+PASS  Bigger data center -> larger loss and larger gain
+PASS  Higher cost per MW -> larger gain, same loss
+PASS  Larger N -> smaller annual gain
+PASS  theta=0 -> zero loss, net equals annual gain
+PASS  S0 with increment mode -> zero shock and zero investment
+PASS  Shock recovered: dx_e equals -sigma*x_e
+PASS  theta* gives Net=0  | theta*=0.8345 net=-1.46e-11
+PASS  Extreme size: sigma clamped at 1 and flagged, results finite  | sigmaRaw 2.89
+PASS  Extreme tiny size: finite
+PASS  Invalid theta=2 rejected  | θ: ต้องอยู่ระหว่าง 0 ถึง 1
+PASS  Invalid PUE=NaN rejected  | PUE: กรุณากรอกตัวเลข
+PASS  PUE min>max rejected
+PASS  Negative size rejected
+PASS  Non-integer N rejected
+PASS  Default inputs valid
+PASS  MC same seed -> identical
+PASS  MC different seed -> different
+PASS  MC P5<=P50<=P95
+PASS  MC prob in [0,1]
+PASS  Headroom finite and positive  | maxIT 3648 MW binding peak
+
+36 passed, 0 failed
