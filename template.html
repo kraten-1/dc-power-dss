@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DC-Power Competition DSS | จำลองการแย่งชิงไฟฟ้าจากศูนย์ข้อมูลในประเทศไทย</title>
+<meta name="description" content="Decision Support System (DSS) เชิงการเรียนรู้ จำลองผลกระทบเชิงสถานการณ์ของการขยายตัวศูนย์ข้อมูลต่อการใช้ไฟฟ้าและมูลค่าเพิ่มของสาขาเศรษฐกิจไทย ด้วยแบบจำลอง Input-Output (Ghosh + Leontief)">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--muted:#5b6677;--bg:#f4f6fb;--card:#fff;--line:#e2e7f0;--brand:#1f4e9c;--brand2:#2f80ed;--good:#1b9e77;--bad:#d1495b;--warn:#f4a300;--accent:#7b61ff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Sarabun","Noto Sans Thai",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:16px;line-height:1.55;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#12306b,#2f80ed);color:#fff;padding:28px 20px 22px}
+header .wrap{max-width:1180px;margin:auto}
+header h1{margin:0 0 4px;font-size:clamp(22px,4.6vw,34px);font-weight:700;letter-spacing:.2px}
+header p{margin:0;opacity:.92;max-width:860px}
+.badges{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 12px;font-size:13.5px}
+.wrap{max-width:1180px;margin:auto;padding:0 16px}
+.notice{background:#fff7e0;border:1px solid #f3d58a;border-left:6px solid var(--warn);border-radius:10px;padding:12px 16px;margin:16px 0;font-size:15px}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start;margin-bottom:24px}
+@media(max-width:940px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(20,33,61,.05);margin-bottom:16px}
+.card h2{margin:0 0 8px;font-size:19px}
+.card h3{margin:14px 0 6px;font-size:16px}
+.sticky{position:sticky;top:10px}
+@media(max-width:940px){.sticky{position:static}}
+label{display:block;font-weight:600;font-size:14.5px;margin:12px 0 3px}
+.hint{font-weight:400;color:var(--muted);font-size:13px}
+input[type=number],select{width:100%;padding:9px 10px;border:1px solid #c9d2e3;border-radius:9px;font:inherit;background:#fff}
+input[type=range]{width:100%;accent-color:var(--brand2)}
+.row{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--brand);padding:10px 16px;background:#fff;color:var(--brand);font-weight:600}
+button.primary{background:var(--brand);color:#fff;flex:1 1 150px}
+button:hover{filter:brightness(.96)}
+button:disabled{opacity:.5;cursor:not-allowed}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:12px;background:#fafbfe}
+details>summary{cursor:pointer;font-weight:600}
+.err{background:#fde8ea;border:1px solid #f3b3bb;color:#8a1c2b;border-radius:9px;padding:8px 12px;margin-top:10px;font-size:14px;display:none}
+.warnbox{background:#fff4d6;border:1px solid #f1d27a;color:#6b4a00;border-radius:9px;padding:8px 12px;margin-top:10px;font-size:14px;display:none}
+.stale{display:none;background:#e9f1ff;border:1px solid #b9d0ff;color:#173a7a;border-radius:9px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi .t{font-size:12.5px;color:var(--muted)}
+.kpi .v{font-size:24px;font-weight:700;line-height:1.2}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.neg{color:var(--bad)}.pos{color:var(--good)}
+.explain{background:#eef4ff;border:1px solid #cfdffc;border-radius:12px;padding:12px 16px;font-size:15.5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+th{background:#f0f4fb;font-weight:600}
+.tablewrap{overflow-x:auto}
+svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+.seg{display:flex;gap:6px;margin:6px 0}
+.seg button{padding:5px 12px;font-size:13.5px}
+.seg button.on{background:var(--brand);color:#fff}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12.5px;font-weight:600}
+.tag.r{background:#e1f5ee;color:#0b6b4f}.tag.a{background:#fff0d2;color:#7a4b00}.tag.d{background:#e6e9ff;color:#3a3a9c}
+ol.steps li{margin:4px 0}
+footer{background:#12244a;color:#d9e2f5;padding:22px 16px;font-size:14px}
+footer a{color:#a9c8ff}
+.small{font-size:13.5px;color:var(--muted)}
+.decision{border-left:6px solid var(--brand2);background:#f5f8ff;border-radius:10px;padding:10px 14px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>DC-Power Competition DSS</h1>
+  <p>ระบบสนับสนุนการตัดสินใจเชิงการเรียนรู้: ถ้าศูนย์ข้อมูล (data center) ในประเทศไทยใช้ไฟฟ้ามากขึ้น แล้วผู้ใช้ไฟภาคอื่นต้องสละไฟบางส่วน เศรษฐกิจจะเสียมูลค่าเพิ่มเท่าไร และเทียบกับประโยชน์จากการลงทุนศูนย์ข้อมูลแล้วเป็นอย่างไร</p>
+  <div class="badges"><span class="badge">Econ408 • Assignment 4.2</span><span class="badge">Input–Output: Ghosh + Leontief</span><span class="badge">คำนวณบนเครื่องคุณ ไม่ต้องสมัคร/ติดตั้ง</span><span class="badge">Conceptual model • ค่าตัวอย่างเพื่อการเรียนรู้</span></div>
+</div></header>
+
+<div class="wrap">
+
+<div class="card" id="howto">
+  <h2>วิธีใช้งาน (3 ขั้นตอน)</h2>
+  <ol class="steps">
+    <li><b>เลือกสถานการณ์</b> ที่แผงซ้าย: S0 ฐาน, S1 ต่ำ, S2 กลาง, S3 สูง หรือกำหนดขนาดศูนย์ข้อมูลเอง</li>
+    <li><b>ปรับตัวแปร</b> เช่น θ (สัดส่วนไฟของศูนย์ข้อมูลที่ไปแย่งผู้ใช้อื่น), PUE, load factor แล้วกด <b>Run Simulation</b></li>
+    <li><b>อ่านผล</b> ที่แดชบอร์ด: ความสูญเสียต่อปี ผลบวกจากการลงทุน ผลสุทธิ สาขาที่เสียหายมาก และช่วงความไม่แน่นอน กด <b>บันทึกไว้เปรียบเทียบ</b> เพื่อเทียบหลายสถานการณ์ กด <b>Reset to Default</b> เพื่อเริ่มใหม่</li>
+  </ol>
+  <p class="small">นิยามสั้น ๆ: <b>θ</b> = ส่วนของไฟที่ศูนย์ข้อมูลใช้เพิ่ม ซึ่งมาจากการเอาไปจากผู้ใช้อื่นจริง (0 = มาจากกำลังผลิตสำรองหรือการลงทุนใหม่ทั้งหมด, 1 = มาจากผู้ใช้อื่นทั้งหมด เป็นกรณีขอบเขตสูงสุดของสถานการณ์) | <b>Net</b> = มูลค่าเพิ่มจากการลงทุนเฉลี่ยต่อปี − มูลค่าเพิ่มที่สูญเสียต่อปี</p>
+</div>
+
+<div class="grid">
+<!-- ============ INPUT PANEL ============ -->
+<aside class="sticky">
+<form class="card" id="form" onsubmit="return false" autocomplete="off">
+  <h2>ตั้งค่าการจำลอง</h2>
+  <label for="scn">สถานการณ์ศูนย์ข้อมูล</label>
+  <select id="scn">
+    <option value="S0">S0 ฐาน: IT load 350 MW (ที่เปิดใช้งานปัจจุบัน)</option>
+    <option value="S1">S1 ต่ำ: 6 TWh/ปี (Ember 2025)</option>
+    <option value="S2" selected>S2 กลาง: IT load 3,400 MW (โครงการที่ BOI อนุมัติ)</option>
+    <option value="S3">S3 สูง: 8,800 MW (สมมติฐาน PDP ฉบับร่าง ถือเป็นกำลังรวมอาคาร)</option>
+    <option value="CUSTOM">กำหนดเอง</option>
+  </select>
+  <div id="customBox" style="display:none">
+    <label for="basis">หน่วยของตัวเลขที่กรอก</label>
+    <select id="basis"><option value="IT">IT load (MW) — คูณ PUE</option><option value="GROSS">กำลังรวมอาคาร (MW) — ไม่คูณ PUE</option><option value="TWH">พลังงานรายปี (TWh)</option></select>
+    <label for="value">ขนาดศูนย์ข้อมูล <span class="hint">(MW หรือ TWh ตามหน่วยที่เลือก)</span></label>
+    <input type="number" id="value" min="0" step="any" value="3400">
+  </div>
+
+  <label for="theta">θ สัดส่วนไฟที่แย่งจากผู้ใช้อื่น <span class="hint">(0–1)</span></label>
+  <div class="row"><input type="range" id="thetaR" min="0" max="1" step="0.01" value="0.5"><input type="number" id="theta" min="0" max="1" step="0.01" value="0.5"></div>
+
+  <label for="pue">PUE <span class="hint">(อัตราส่วนไฟทั้งอาคารต่อไฟอุปกรณ์ไอที; วรรณกรรม 1.21–2.10)</span></label>
+  <div class="row"><input type="range" id="pueR" min="1" max="3" step="0.01" value="1.5"><input type="number" id="pue" min="1" max="3" step="0.01" value="1.5"></div>
+
+  <label for="lf">Load factor <span class="hint">(ตัวประกอบการใช้งาน 0.1–1; สมมติเพื่อการเรียนรู้)</span></label>
+  <div class="row"><input type="range" id="lfR" min="0.1" max="1" step="0.01" value="0.6"><input type="number" id="lf" min="0.1" max="1" step="0.01" value="0.6"></div>
+
+  <details><summary>ตัวแปรขั้นสูง (ไม่จำเป็นต้องแก้)</summary>
+    <label for="eother">ไฟฟ้าที่ผู้ใช้อื่นใช้ปี 2030 (E_other, TWh) <span class="hint">ค่าตั้งต้น = 6 ÷ 2.2% ≈ 272.7 ที่คำนวณย้อนจาก Ember (ต้องยืนยัน)</span></label>
+    <input type="number" id="eother" min="50" max="2000" step="any" value="272.727">
+    <label for="base">ช็อกวัดจาก</label>
+    <select id="base"><option value="x" selected>ผลผลิตรวมของสาขาไฟฟ้า xₑ (ตามบทที่ 3 และไฟล์ผลคำนวณ Ghosh)</option><option value="S">ยอดขายขั้นกลางของไฟฟ้า Sₑ (แบบที่ใช้ในงาน 4.1)</option></select>
+    <label for="inc">ฐานการนับศูนย์ข้อมูล</label>
+    <select id="inc"><option value="total" selected>นับทั้งก้อน (ตามไฟล์ผลคำนวณ Ghosh)</option><option value="inc">นับเฉพาะส่วนเพิ่มเหนือ S0 (ไม่นับ 350 MW เดิมซ้ำ)</option></select>
+    <label for="cost">ค่าลงทุนต่อ MW IT load (ล้านบาท) <span class="hint">7.5 แสนล้าน ÷ 3,400 MW ≈ 220.6 (บทที่ 3)</span></label>
+    <input type="number" id="cost" min="10" max="5000" step="any" value="220.588">
+    <label for="nyears">N: จำนวนปีที่ค่าลงทุนเกิดขึ้น <span class="hint">(สมมติ 6 ปี = 2025–2030)</span></label>
+    <input type="number" id="nyears" min="1" max="30" step="1" value="6">
+    <label for="dom">ตัวคูณสัดส่วนที่ผลิตในประเทศของค่าลงทุน <span class="hint">1.0 = ตามสมมติฐาน; ลดลงถ้านำเข้ามากขึ้น</span></label>
+    <input type="number" id="dom" min="0.2" max="1.5" step="0.05" value="1">
+    <h3>ความไม่แน่นอน (Monte Carlo)</h3>
+    <div class="row" style="grid-template-columns:1fr 1fr"><div><label for="pmin">PUE ต่ำสุด</label><input type="number" id="pmin" step="0.01" value="1.21"></div><div><label for="pmax">PUE สูงสุด</label><input type="number" id="pmax" step="0.01" value="2.10"></div></div>
+    <div class="row" style="grid-template-columns:1fr 1fr"><div><label for="lmin">LF ต่ำสุด</label><input type="number" id="lmin" step="0.01" value="0.40"></div><div><label for="lmax">LF สูงสุด</label><input type="number" id="lmax" step="0.01" value="0.80"></div></div>
+    <div class="row" style="grid-template-columns:1fr 1fr"><div><label for="tmin">θ ต่ำสุด</label><input type="number" id="tmin" step="0.01" value="0.10"></div><div><label for="tmax">θ สูงสุด</label><input type="number" id="tmax" step="0.01" value="1.00"></div></div>
+    <div class="row" style="grid-template-columns:1fr 1fr"><div><label for="draws">จำนวนรอบ</label><input type="number" id="draws" min="100" max="20000" step="100" value="2000"></div><div><label for="seed">Random seed</label><input type="number" id="seed" step="1" value="20261227"></div></div>
+    <h3>เกณฑ์การตัดสินใจ (ตัวอย่างสำหรับสาธิต)</h3>
+    <label for="maxloss">ความสูญเสียที่ยอมรับได้ (พันล้านบาท/ปี)</label>
+    <input type="number" id="maxloss" min="0" step="any" value="50">
+    <label for="peakcap">เพดานสัดส่วนกำลังรวมต่อความต้องการสูงสุดของประเทศ (%)</label>
+    <input type="number" id="peakcap" min="0" max="100" step="any" value="15">
+    <p class="small">สองค่านี้ไม่ใช่เกณฑ์ของหน่วยงานใด เป็นตัวอย่างให้ผู้ใช้ลองตั้งค่าเอง</p>
+  </details>
+
+  <div class="err" id="err"></div><div class="warnbox" id="warn"></div>
+  <div class="btns">
+    <button class="primary" id="run" type="button">▶ Run Simulation</button>
+    <button id="reset" type="button">↺ Reset to Default</button>
+  </div>
+  <div class="btns" style="margin-top:8px"><button id="save" type="button" style="flex:1 1 100%">＋ บันทึกไว้เปรียบเทียบ (สูงสุด 4)</button></div>
+</form>
+</aside>
+
+<!-- ============ RESULTS ============ -->
+<main>
+<div class="stale" id="stale">ค่าที่ตั้งเปลี่ยนไปแล้ว — กด <b>Run Simulation</b> เพื่ออัปเดตผล</div>
+<div class="card" id="dash">
+  <h2>แดชบอร์ดผลลัพธ์</h2>
+  <p class="small" id="subtitle"></p>
+  <div class="kpis" id="kpis"></div>
+  <h3>ความหมายของผลลัพธ์</h3>
+  <div class="explain" id="explain"></div>
+</div>
+
+<div class="card">
+  <h2>1) ผลสุทธิ (Net) เมื่อ θ เปลี่ยน</h2>
+  <p class="small">แกนนอน = θ (สัดส่วนไฟที่แย่งจากผู้ใช้อื่น) แกนตั้ง = Net (พันล้านบาท/ปี) เหนือเส้นศูนย์ = ประโยชน์จากการลงทุนมากกว่าความสูญเสีย เส้นประเทา = ค่าตั้งต้น (S2, θ=0.5) ใช้เปรียบเทียบ</p>
+  <div id="chartNet"></div><div class="legend" id="legNet"></div>
+</div>
+
+<div class="card">
+  <h2>2) สาขาที่เสียมูลค่าเพิ่มมากที่สุด</h2>
+  <div class="seg"><button id="segBn" class="on" type="button">พันล้านบาท/ปี</button><button id="segPct" type="button">% ของผลผลิตสาขา</button></div>
+  <div id="chartSec"></div>
+  <p class="small" id="secNote"></p>
+</div>
+
+<div class="card">
+  <h2>3) เปรียบเทียบสถานการณ์ S0–S3 (ตามค่า PUE, LF, θ ปัจจุบัน)</h2>
+  <div class="tablewrap"><table id="tblScn"></table></div>
+</div>
+
+<div class="card">
+  <h2>4) ผลที่บันทึกไว้เปรียบเทียบ</h2>
+  <div class="tablewrap"><table id="tblSaved"></table></div>
+  <p class="small" id="savedNote"></p>
+</div>
+
+<div class="card">
+  <h2>5) ความไม่แน่นอน: สุ่มค่า PUE, LF และ θ</h2>
+  <p class="small">สุ่มค่าอย่างสม่ำเสมอภายในช่วงที่ตั้ง (แผงซ้าย &gt; ตัวแปรขั้นสูง) ด้วย random seed ที่กำหนด จึงทำซ้ำได้ ความน่าจะเป็นที่แสดงขึ้นกับช่วงที่สมมติ ไม่ใช่ความน่าจะเป็นที่แท้จริงของเหตุการณ์</p>
+  <div id="chartMC"></div><div class="tablewrap"><table id="tblMC"></table></div>
+</div>
+
+<div class="card">
+  <h2>6) เกณฑ์ตัดสินใจและ "headroom" (ตัวอย่าง)</h2>
+  <div class="decision" id="decision"></div>
+  <div class="tablewrap" style="margin-top:10px"><table id="tblHead"></table></div>
+</div>
+</main>
+</div>
+
+<div class="card" id="assump">
+  <h2>สมมติฐานและข้อจำกัด</h2>
+  <div class="tablewrap"><table>
+   <tr><th>รายการ</th><th>ค่าที่ใช้</th><th>ที่มา</th></tr>
+   <tr><td>โครงสร้างเศรษฐกิจ (Z, x, v)</td><td style="text-align:left">ตาราง IO ไทย ปี 2021 แบบ 180 สาขา รวมเป็น 23 กลุ่ม (ไฟฟ้าแยกเดี่ยว)</td><td><span class="tag r">ข้อมูลจริง สศช.</span></td></tr>
+   <tr><td>S0–S3: 350 MW, 6 TWh, 3,400 MW, 8,800 MW</td><td style="text-align:left">ตามบทที่ 1 ตารางที่ 2 และบทที่ 3 ตารางที่ 9</td><td><span class="tag r">จากงานวิจัย (แหล่งข่าว/รายงานที่อ้างในบทที่ 1)</span></td></tr>
+   <tr><td>PUE อ้างอิง 1.5, ช่วง 1.21–2.10</td><td style="text-align:left">1.5 เป็นตัวอย่างในบทที่ 1; ช่วงอ้างจาก Koot & Wijnhoven (2021)</td><td><span class="tag r">จากงานวิจัย</span></td></tr>
+   <tr><td>Load factor 0.6 และช่วง 0.4–0.8</td><td style="text-align:left">บทที่ 3 ระบุว่าต้องยืนยัน</td><td><span class="tag a">สมมติเพื่อการเรียนรู้</span></td></tr>
+   <tr><td>θ</td><td style="text-align:left">0.1, 0.25, 0.5, 1 ตามบทที่ 3</td><td><span class="tag a">สมมติ (ไม่มีข้อมูลจริง)</span></td></tr>
+   <tr><td>E_other,2030 ≈ 272.7 TWh</td><td style="text-align:left">คำนวณย้อนจาก 6 TWh = 2.2% (Ember 2025)</td><td><span class="tag a">คำนวณเอง ต้องยืนยันกับแผน PDP</span></td></tr>
+   <tr><td>ค่าลงทุน 220.6 ล้านบาท/MW</td><td style="text-align:left">7.5 แสนล้านบาท ÷ 3,400 MW (มูลค่าที่ได้รับอนุมัติ ไม่ใช่ค่าลงทุนจริง)</td><td><span class="tag r">คำนวณจากตัวเลขบทที่ 1</span></td></tr>
+   <tr><td>โครงสร้างค่าลงทุนรายสาขา</td><td style="text-align:left">ก่อสร้าง 30% (นำเข้า 5%), เครื่องจักร/ไฟฟ้า/อิเล็กทรอนิกส์ 35% (นำเข้า 60%), โทรคมนาคม 10% (20%), อสังหาฯ/บริการธุรกิจ 10% (2.5%), อุตสาหกรรมอื่น 10% (20%), การเงิน 5% (0%)</td><td><span class="tag a">สมมติเพื่อการเรียนรู้</span></td></tr>
+   <tr><td>N = 6 ปี</td><td style="text-align:left">จำนวนปีที่ค่าลงทุนเกิดขึ้น</td><td><span class="tag a">สมมติ</span></td></tr>
+   <tr><td>เกณฑ์ตัดสินใจ 50 พันล้านบาท/ปี และ 15% ของ peak</td><td style="text-align:left">ตัวอย่างสาธิต</td><td><span class="tag a">สมมติ</span></td></tr>
+  </table></div>
+  <h3>สมการ (ตามบทที่ 3)</h3>
+  <p>พลังงาน E = P × PUE × LF × 8,760 ÷ 10⁶ (TWh; PUE คูณเฉพาะ IT load) • σ = θ × ΔE ÷ E_other • Δxₑ = −σ × xₑ • Δxⱼ = Δxₑ × Gₑⱼ ÷ Gₑₑ โดย G = (I − B)⁻¹ และ bᵢⱼ = zᵢⱼ ÷ xᵢ • ΔVAⱼ = Δxⱼ × vⱼ ÷ xⱼ • ผลบวก: Δx⁺ = (I − A)⁻¹ Δf, aᵢⱼ = zᵢⱼ ÷ xⱼ • Net = ΔVA⁺ ÷ N + ΔVA⁻ • θ* = (ΔVA⁺ ÷ N) ÷ |ΔVA⁻ ที่ θ=1|</p>
+  <h3>ข้อจำกัดสำคัญ</h3>
+  <ul>
+    <li><b>ไม่ใช่การพยากรณ์</b> เป็นการเปรียบเทียบสถานการณ์สมมติ และผลขึ้นกับค่าที่ผู้ใช้เลือก โดยเฉพาะ θ ซึ่งไม่มีข้อมูลจริงรองรับ</li>
+    <li><b>โครงสร้างการผลิตคงที่:</b> แบบจำลอง Ghosh ไม่มีการทดแทนปัจจัย ไม่มีราคา และจับผลปลายน้ำเป็นหลัก ผลที่ได้เป็น<u>ค่าประมาณภายใต้โครงสร้างคงที่ ไม่ใช่ขอบบนที่รับประกันได้</u> (การทดสอบด้วยข้อมูลสังเคราะห์ในงาน 4.1 พบว่ายอดรวมคลาดเคลื่อนราว 0.4% เมื่อข้อมูลมี noise ปกติ และราว 11–13% เมื่อแถวไฟฟ้ามี outlier)</li>
+    <li>ใช้ตารางปี 2021 ถึงปี 2030 โดยสมมติว่าโครงสร้างไม่เปลี่ยน และรวมเป็น 23 กลุ่ม (ผลรายสาขาขึ้นกับการจัดกลุ่ม)</li>
+    <li>ผลลบเป็นรายปี ส่วนผลบวกจากการลงทุนเป็นผลครั้งเดียว (ถูกหารด้วย N เพื่อเทียบ) และไม่มีข้อจำกัดไฟฟ้าในฝั่งอุปสงค์ จึงเป็นการเปรียบเทียบเชิงสถานการณ์ ไม่ใช่สวัสดิการสุทธิ</li>
+    <li>อัตราเติบโตโดยนัยของ S2–S3 (ราว 46% และ 60% ต่อปีจาก S0) สูงกว่าวรรณกรรมมาก (8–20%) จึงควรอ่านเป็นกรณีปลายทาง ไม่ใช่กรณีกลาง</li>
+    <li>ผลเป็นความสัมพันธ์เชิงบัญชีของตาราง IO ไม่ใช่ความสัมพันธ์เชิงสถิติ จึงไม่ควรตีความเป็นเหตุและผลในโลกจริง ไม่มีผลต่อราคาไฟฟ้า ระดับพื้นที่ หรือผลต่อสิ่งแวดล้อม</li>
+  </ul>
+</div>
+
+<div class="card" id="about">
+  <h2>ผู้พัฒนาและข้อมูลอ้างอิง</h2>
+  <p><b>ผู้พัฒนา:</b> กฤตธีรา มูลบุญ • วิชา Econ408 Research Methods in Economics • คณะเศรษฐศาสตร์ มหาวิทยาลัยเชียงใหม่ • อาจารย์ผู้สอน: อาจารย์คมสันต์ สุริยะ<br>
+  <b>งานวิจัยต้นทาง:</b> "การแย่งชิงไฟฟ้าจากการขยายตัวของศูนย์ข้อมูลในประเทศไทย: การวิเคราะห์ผลกระทบทางเศรษฐกิจเชิงสถานการณ์ (What-if)" (บทที่ 1–5, Assignment 4.1) • สร้างเมื่อ ธันวาคม 2569 • เวอร์ชัน 1.0</p>
+  <p class="small"><b>เอกสารอ้างอิงหลัก:</b> Ghosh, A. (1958). Input-output approach in an allocation system. <i>Economica</i>, 25(97), 58–64. • Leontief, W. W. (1936). Quantitative input and output relations in the economic systems of the United States. <i>Rev. Econ. Stat.</i>, 18(3), 105–125. • Miller, R. E., &amp; Blair, P. D. (2009). <i>Input-output analysis</i> (2nd ed.). Cambridge UP. • Oosterhaven, J. (1988). On the plausibility of the supply-driven input-output model. <i>J. Regional Sci.</i>, 28(2), 203–217. • Supasa, T. et al. (2017). <i>Energy for Sustainable Development</i>, 41, 36–48. • Koot, M., &amp; Wijnhoven, F. (2021). <i>Applied Energy</i>, 291, 116798. • NESDC (2021). Input-output table of Thailand 2021 (180 sectors). • International Energy Agency (2025). <i>Energy and AI</i>. • Ember (2025). Thailand's cost-optimal pathway to a sustainable economy.</p>
+  <div class="btns"><button id="fb" type="button">ให้คะแนนและความเห็นระบบ (0–10)</button></div>
+  <p class="small" id="fbNote"></p>
+</div>
+</div>
+<footer><div class="wrap">DSS เพื่อการเรียนรู้ • ผลลัพธ์เป็นการวิเคราะห์เชิงสถานการณ์ ไม่ใช่การพยากรณ์หรือคำแนะนำเชิงนโยบาย • ไม่มีการเก็บข้อมูลผู้ใช้: การคำนวณทั้งหมดเกิดบนอุปกรณ์ของคุณ</div></footer>
+
+<!-- ================= DATA ================= -->
+<script id="data">
+const IO = /*__IO_DATA__*/null;
+</script>
+
+<!-- ================= MODEL (pure functions, tested in Node) ================= -->
+<script id="model">
+"use strict";
+const P_PEAK_MW = 36478, CAPACITY_MW = 51000, HOURS = 8760;
+const SCN = { S0:{basis:"IT",value:350}, S1:{basis:"TWH",value:6}, S2:{basis:"IT",value:3400}, S3:{basis:"GROSS",value:8800} };
+const DEFAULTS = { scn:"S2", basis:"IT", value:3400, theta:0.5, pue:1.5, lf:0.6, eother:6/0.022, base:"x", inc:"total",
+  cost:750000/3400, nyears:6, dom:1, pmin:1.21, pmax:2.10, lmin:0.4, lmax:0.8, tmin:0.1, tmax:1.0, draws:2000, seed:20261227,
+  maxloss:50, peakcap:15 };
+// capex structure: assumed for practice (group id -> share, import leakage)
+const CAPEX = [ {id:"G15",share:0.30,imp:0.05}, {id:"G10",share:0.35,imp:0.60}, {id:"G19",share:0.10,imp:0.20},
+                {id:"G21",share:0.10,imp:0.025}, {id:"G12",share:0.10,imp:0.20}, {id:"G20",share:0.05,imp:0.0} ];
+
+function invertMatrix(M){
+  const n = M.length, A = M.map((r,i)=>r.concat(Array.from({length:n},(_,j)=>i===j?1:0)));
+  for(let c=0;c<n;c++){
+    let p=c; for(let r=c+1;r<n;r++) if(Math.abs(A[r][c])>Math.abs(A[p][c])) p=r;
+    if(Math.abs(A[p][c])<1e-12) throw new Error("singular matrix");
+    [A[c],A[p]]=[A[p],A[c]];
+    const d=A[c][c]; for(let j=0;j<2*n;j++) A[c][j]/=d;
+    for(let r=0;r<n;r++){ if(r===c) continue; const f=A[r][c]; if(f!==0) for(let j=0;j<2*n;j++) A[r][j]-=f*A[c][j]; }
+  }
+  return A.map(r=>r.slice(n));
+}
+function prepareModel(io){
+  const n=io.x.length, e=io.e, x=io.x.map(v=>v>0?v:1);
+  const A=io.Z.map(row=>row.map((z,j)=>z/x[j]));
+  const B=io.Z.map((row,i)=>row.map(z=>z/x[i]));
+  const I=(M)=>M.map((r,i)=>r.map((v,j)=>(i===j?1:0)-v));
+  const G=invertMatrix(I(B)), L=invertMatrix(I(A));
+  const ratio=io.v.map((v,j)=>v/x[j]);
+  const Se=io.Z[e].reduce((a,b)=>a+b,0);
+  const idIdx={}; io.sectors.forEach((s,i)=>idIdx[s.id]=i);
+  return {n,e,x,A,B,G,L,ratio,Se,xe:x[e],idIdx,VA:io.v.reduce((a,b)=>a+b,0),sectors:io.sectors};
+}
+function scnOf(inp){ return inp.scn==="CUSTOM" ? {basis:inp.basis,value:inp.value} : SCN[inp.scn]; }
+function energyTWh(sc,pue,lf){
+  if(sc.basis==="IT") return sc.value*pue*lf*HOURS/1e6;
+  if(sc.basis==="GROSS") return sc.value*lf*HOURS/1e6;
+  return sc.value;
+}
+function grossMW(sc,pue,lf){
+  if(sc.basis==="IT") return sc.value*pue;
+  if(sc.basis==="GROSS") return sc.value;
+  return sc.value*1e6/(lf*HOURS);
+}
+function itMW(sc,pue,lf){
+  if(sc.basis==="IT") return sc.value;
+  if(sc.basis==="GROSS") return sc.value/pue;
+  return sc.value*1e6/(pue*lf*HOURS);
+}
+function lossVector(M,dxe){ // Ghosh Eq 3.5-3.6
+  const e=M.e, k=dxe/M.G[e][e];
+  const dx=M.G[e].map(g=>k*g);
+  const dva=dx.map((v,j)=>v*M.ratio[j]);
+  return {dx,dva,total:dva.reduce((a,b)=>a+b,0)};
+}
+function investDemand(M,dMW,inp){
+  const df=new Array(M.n).fill(0), total=dMW*inp.cost;
+  CAPEX.forEach(c=>{ const j=M.idIdx[c.id]; df[j]+=total*c.share*Math.min(1,(1-c.imp)*inp.dom); });
+  return {df,total};
+}
+function compute(M,inp,thetaOverride){
+  const theta = thetaOverride===undefined ? inp.theta : thetaOverride;
+  const sc=scnOf(inp), s0=SCN.S0;
+  const E=energyTWh(sc,inp.pue,inp.lf), E0=energyTWh(s0,inp.pue,inp.lf);
+  const inc = inp.inc==="inc";
+  const dE = inc ? Math.max(E-E0,0) : E;
+  const sigmaRaw = theta*dE/inp.eother, sigma=Math.min(sigmaRaw,1);
+  const base = inp.base==="x" ? M.xe : M.Se;
+  const dxe = -sigma*base;
+  const lv = lossVector(M,dxe);
+  const it=itMW(sc,inp.pue,inp.lf), it0=itMW(s0,inp.pue,inp.lf);
+  const dMW = inc ? Math.max(it-it0,0) : it;
+  const inv = investDemand(M,dMW,inp);
+  const dxp = M.L.map(row=>row.reduce((a,l,j)=>a+l*inv.df[j],0));
+  const dvaPlus = dxp.map((v,j)=>v*M.ratio[j]);
+  const plus = dvaPlus.reduce((a,b)=>a+b,0);
+  const net = plus/inp.nyears + lv.total;
+  const gross=grossMW(sc,inp.pue,inp.lf);
+  return {E,E0,dE,sigmaRaw,sigma,clamped:sigmaRaw>1,dxe,dx:lv.dx,dva:lv.dva,loss:lv.total,
+          invest:inv.total,dMW,it,gross,plus,dvaPlus,net,theta,
+          pctPeak:100*gross/P_PEAK_MW,pctCap:100*gross/CAPACITY_MW,
+          pctVA:100*lv.total/M.VA};
+}
+function thetaStar(M,inp){ // Net(theta)=plus/N - theta*L1  (linear in theta while sigma<=1)
+  const r1=compute(M,inp,1), L1=-r1.loss;
+  if(r1.clamped||L1<=0) return {value:null,note:r1.clamped?"clamped":"noloss"};
+  return {value:(r1.plus/inp.nyears)/L1};
+}
+function headroom(M,inp){
+  const r=compute(M,inp), sc=scnOf(inp);
+  const lossPerMW = r.dMW>0 ? -r.loss/r.dMW : 0; // mn baht per MW of effective IT load
+  const inc = inp.inc==="inc"; const it0=itMW(SCN.S0,inp.pue,inp.lf);
+  const maxLossMn=inp.maxloss*1000;
+  const byLoss = lossPerMW>0 ? (inc?it0:0)+maxLossMn/lossPerMW : Infinity;
+  const byPeak = inp.peakcap/100*P_PEAK_MW/inp.pue;
+  const maxIT=Math.min(byLoss,byPeak);
+  return {lossPerMW,byLoss,byPeak,maxIT,binding:byLoss<byPeak?"loss":"peak",
+          okLoss:-r.loss<=maxLossMn+1e-9, okPeak:r.pctPeak<=inp.peakcap+1e-9, okNet:r.net>=0, r};
+}
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function percentile(arr,p){ const s=[...arr].sort((a,b)=>a-b), k=(s.length-1)*p, f=Math.floor(k), c=Math.ceil(k); return s[f]+(s[c]-s[f])*(k-f); }
+function runMC(M,inp){
+  const rnd=mulberry32(inp.seed>>>0), U=(a,b)=>a+(b-a)*rnd();
+  const net=[],loss=[],E=[];
+  for(let i=0;i<inp.draws;i++){
+    const q=Object.assign({},inp,{pue:U(inp.pmin,inp.pmax),lf:U(inp.lmin,inp.lmax),theta:U(inp.tmin,inp.tmax)});
+    const r=compute(M,q); net.push(r.net); loss.push(r.loss); E.push(r.E);
+  }
+  const pr=(a)=>({p05:percentile(a,.05),p50:percentile(a,.5),p95:percentile(a,.95)});
+  return {net,loss,E,statsNet:pr(net),statsLoss:pr(loss),statsE:pr(E),probNeg:net.filter(v=>v<0).length/net.length};
+}
+function validate(raw){
+  const errs=[], g=(k,lo,hi,label)=>{ const v=raw[k]; if(typeof v!=="number"||!isFinite(v)) errs.push(label+": กรุณากรอกตัวเลข"); else if(v<lo||v>hi) errs.push(`${label}: ต้องอยู่ระหว่าง ${lo} ถึง ${hi}`); };
+  if(raw.scn==="CUSTOM") g("value",0.001,200000,"ขนาดศูนย์ข้อมูล");
+  g("theta",0,1,"θ"); g("pue",1,3,"PUE"); g("lf",0.1,1,"Load factor"); g("eother",50,2000,"E_other");
+  g("cost",10,5000,"ค่าลงทุนต่อ MW"); g("nyears",1,30,"N"); g("dom",0.2,1.5,"ตัวคูณสัดส่วนในประเทศ");
+  g("pmin",1,3,"PUE ต่ำสุด"); g("pmax",1,3,"PUE สูงสุด"); g("lmin",0.1,1,"LF ต่ำสุด"); g("lmax",0.1,1,"LF สูงสุด");
+  g("tmin",0,1,"θ ต่ำสุด"); g("tmax",0,1,"θ สูงสุด"); g("draws",100,20000,"จำนวนรอบ"); g("seed",0,4294967295,"Random seed");
+  g("maxloss",0,1e6,"ความสูญเสียที่ยอมรับได้"); g("peakcap",0,100,"เพดาน % peak");
+  if(errs.length===0){
+    if(raw.pmin>raw.pmax) errs.push("PUE ต่ำสุดต้องไม่มากกว่า PUE สูงสุด");
+    if(raw.lmin>raw.lmax) errs.push("LF ต่ำสุดต้องไม่มากกว่า LF สูงสุด");
+    if(raw.tmin>raw.tmax) errs.push("θ ต่ำสุดต้องไม่มากกว่า θ สูงสุด");
+    if(!Number.isInteger(raw.nyears)) errs.push("N ต้องเป็นจำนวนเต็ม");
+  }
+  return errs;
+}
+if(typeof module!=="undefined") module.exports={prepareModel,compute,thetaStar,headroom,runMC,validate,energyTWh,grossMW,itMW,DEFAULTS,SCN,invertMatrix,mulberry32,percentile};
+</script>
+
+<!-- ================= UI ================= -->
+<script id="ui">
+(function(){
+"use strict";
+if(typeof document==="undefined") return;
+const FEEDBACK_URL = ""; // <-- วางลิงก์ Google Form สำหรับประเมินระบบที่นี่ (ดูคู่มือ)
+const M = prepareModel(IO);
+const $ = id=>document.getElementById(id);
+const IDS = ["scn","basis","value","theta","pue","lf","eother","base","inc","cost","nyears","dom","pmin","pmax","lmin","lmax","tmin","tmax","draws","seed","maxloss","peakcap"];
+const NUMERIC = new Set(IDS.filter(k=>!["scn","basis","base","inc"].includes(k)));
+let saved=[], lastRes=null, lastInp=null, secMode="bn";
+const BASELINE = (function(){ const d=Object.assign({},DEFAULTS); return d; })();
+const baselineCurve = [];
+for(let i=0;i<=20;i++){ const t=i/20; baselineCurve.push([t, compute(M,BASELINE,t).net/1000]); }
+
+const fmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}):"–";
+const bn=(mn,d=1)=>fmt(mn/1000,d);
+function read(){
+  const raw={};
+  IDS.forEach(k=>{ const el=$(k); raw[k]=NUMERIC.has(k)?(el.value===""?NaN:Number(el.value)):el.value; });
+  return raw;
+}
+function write(inp){ IDS.forEach(k=>{ $(k).value=inp[k]; }); $("thetaR").value=inp.theta; $("pueR").value=inp.pue; $("lfR").value=inp.lf; toggleCustom(); }
+function toggleCustom(){ $("customBox").style.display=$("scn").value==="CUSTOM"?"block":"none"; }
+function markStale(){ if(lastInp) $("stale").style.display="block"; }
+[["thetaR","theta"],["pueR","pue"],["lfR","lf"]].forEach(([r,n])=>{
+  $(r).addEventListener("input",()=>{ $(n).value=$(r).value; markStale(); });
+  $(n).addEventListener("input",()=>{ if($(n).value!=="") $(r).value=$(n).value; markStale(); });
+});
+IDS.forEach(k=>$(k).addEventListener("input",markStale));
+$("scn").addEventListener("change",()=>{ toggleCustom(); markStale(); });
+
+function svgBars(items,opts){ // horizontal bars; values negative (losses)
+  const W=640,rowH=30,padL=190,padR=70,H=items.length*rowH+28;
+  const max=Math.max(...items.map(i=>Math.abs(i.v)),1e-12);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.aria}">`;
+  items.forEach((it,i)=>{
+    const y=10+i*rowH, w=(W-padL-padR)*Math.abs(it.v)/max;
+    s+=`<text x="${padL-8}" y="${y+16}" text-anchor="end" font-size="13" fill="#14213d">${it.label}</text>`;
+    s+=`<rect x="${padL}" y="${y+3}" width="${Math.max(w,1)}" height="${rowH-9}" rx="4" fill="${it.color||"#d1495b"}"/>`;
+    s+=`<text x="${padL+w+6}" y="${y+17}" font-size="12.5" fill="#5b6677">${it.txt}</text>`;
+  });
+  return s+"</svg>";
+}
+function svgLines(series,opts){
+  const W=640,H=300,pl=54,pr=16,pt=14,pb=38;
+  const ys=series.flatMap(s=>s.pts.map(p=>p[1])).concat(0);
+  let y0=Math.min(...ys), y1=Math.max(...ys); if(y1-y0<1e-9){y0-=1;y1+=1;} const pad=(y1-y0)*0.08; y0-=pad; y1+=pad;
+  const X=t=>pl+(W-pl-pr)*t, Y=v=>pt+(H-pt-pb)*(1-(v-y0)/(y1-y0));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.aria}">`;
+  for(let i=0;i<=5;i++){ const v=y0+(y1-y0)*i/5; s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e8edf5"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11.5" fill="#5b6677">${fmt(v,Math.abs(y1-y0)<10?1:0)}</text>`; }
+  for(let i=0;i<=5;i++){ const t=i/5; s+=`<text x="${X(t)}" y="${H-16}" text-anchor="middle" font-size="12" fill="#5b6677">${t.toFixed(1)}</text>`; }
+  s+=`<text x="${(W+pl)/2}" y="${H-2}" text-anchor="middle" font-size="12.5" fill="#14213d">θ</text>`;
+  s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="#14213d" stroke-width="1.4"/>`;
+  series.forEach(se=>{ s+=`<polyline fill="none" stroke="${se.color}" stroke-width="${se.w||2.4}" ${se.dash?`stroke-dasharray="${se.dash}"`:""} points="${se.pts.map(p=>X(p[0])+","+Y(p[1])).join(" ")}"/>`; });
+  (opts.marks||[]).forEach(m=>{ s+=`<line x1="${X(m.x)}" x2="${X(m.x)}" y1="${pt}" y2="${H-pb}" stroke="${m.color}" stroke-dasharray="4 4"/><text x="${X(m.x)+4}" y="${pt+12}" font-size="12" fill="${m.color}">${m.label}</text>`; });
+  return s+"</svg>";
+}
+function svgHist(vals,opts){
+  const W=640,H=230,pl=40,pr=12,pt=14,pb=36,nb=24, lo=Math.min(...vals), hi=Math.max(...vals), span=(hi-lo)||1;
+  const bins=new Array(nb).fill(0); vals.forEach(v=>{ bins[Math.min(nb-1,Math.floor((v-lo)/span*nb))]++; });
+  const mx=Math.max(...bins), bw=(W-pl-pr)/nb;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.aria}">`;
+  bins.forEach((c,i)=>{ const x=pl+i*bw, h=(H-pt-pb)*c/mx, mid=lo+span*(i+.5)/nb; s+=`<rect x="${x+1}" y="${H-pb-h}" width="${bw-2}" height="${h}" fill="${mid<0?"#d1495b":"#1b9e77"}" opacity=".85"/>`; });
+  const zx=pl+(W-pl-pr)*(0-lo)/span; if(lo<0&&hi>0) s+=`<line x1="${zx}" x2="${zx}" y1="${pt}" y2="${H-pb}" stroke="#14213d" stroke-width="1.5"/>`;
+  [lo,lo+span/2,hi].forEach((v,i)=>{ s+=`<text x="${pl+(W-pl-pr)*i/2}" y="${H-18}" text-anchor="${i===0?"start":i===2?"end":"middle"}" font-size="12" fill="#5b6677">${fmt(v/1000,0)}</text>`; });
+  s+=`<text x="${(W+pl)/2}" y="${H-3}" text-anchor="middle" font-size="12.5" fill="#14213d">Net (พันล้านบาท/ปี)</text><text x="4" y="14" font-size="12" fill="#5b6677">จำนวนรอบ</text>`;
+  return s+"</svg>";
+}
+
+function render(res,inp,mc,tstar,head){
+  const r=res, cls=v=>v<0?"neg":"pos";
+  $("subtitle").textContent=`สถานการณ์ ${inp.scn==="CUSTOM"?"กำหนดเอง":inp.scn} • PUE ${inp.pue} • LF ${inp.lf} • θ ${inp.theta} • ${inp.inc==="inc"?"นับเฉพาะส่วนเพิ่มเหนือ S0":"นับทั้งก้อน"} • ช็อกวัดจาก ${inp.base==="x"?"xₑ":"Sₑ"}`;
+  const tsTxt = tstar.value===null?"–":(tstar.value>1?">1":fmt(tstar.value,2));
+  $("kpis").innerHTML=[
+    ["พลังงานศูนย์ข้อมูล",fmt(r.E,1),"TWh/ปี"],
+    ["กำลังรวมอาคาร",fmt(r.gross,0),`MW (${fmt(r.pctPeak,1)}% ของ peak 36,478 MW)`],
+    ["σ ไฟที่ผู้ใช้อื่นเสียไป",fmt(100*r.sigma,2)+"%","ของไฟฟ้าที่ผู้ใช้อื่นใช้ปี 2030"],
+    ["ΔVA⁻ ความสูญเสีย",`<span class="neg">${bn(r.loss,1)}</span>`,`พันล้านบาท/ปี (${fmt(r.pctVA,2)}% ของมูลค่าเพิ่มรวม)`],
+    ["ΔVA⁺ จากการลงทุน",`<span class="pos">${bn(r.plus/inp.nyears,1)}</span>`,`พันล้านบาท/ปี เฉลี่ย (รวม ${bn(r.plus,0)} ครั้งเดียว)`],
+    ["Net สุทธิ",`<span class="${cls(r.net)}">${bn(r.net,1)}</span>`,"พันล้านบาท/ปี"],
+    ["θ* จุดเปลี่ยนทิศ",tsTxt,"Net = 0 ที่ θ นี้"] ].map(k=>`<div class="kpi"><div class="t">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join("");
+  let t=`ภายใต้การตั้งค่านี้ ศูนย์ข้อมูลใช้ไฟประมาณ <b>${fmt(r.E,1)} TWh/ปี</b> (กำลังรวมอาคาร ${fmt(r.gross,0)} MW หรือ ${fmt(r.pctPeak,1)}% ของความต้องการสูงสุดปี 2567) `;
+  t+=`หากไฟส่วนนี้มาจากผู้ใช้อื่น ${fmt(inp.theta*100,0)}% (θ=${inp.theta}) ผู้ใช้อื่นจะได้ไฟลดลง ${fmt(100*r.sigma,2)}% และแบบจำลองประมาณว่ามูลค่าเพิ่มของเศรษฐกิจลดลง <b class="neg">${bn(-r.loss,1)} พันล้านบาท/ปี</b> (${fmt(-r.pctVA,2)}% ของมูลค่าเพิ่มรวม) `;
+  t+=`ขณะที่การลงทุนสร้างมูลค่าเพิ่มรวม ${bn(r.plus,0)} พันล้านบาท (ครั้งเดียว) หรือเฉลี่ย ${bn(r.plus/inp.nyears,1)} พันล้านบาท/ปี ผลสุทธิจึงเป็น <b class="${cls(r.net)}">${r.net>=0?"+":""}${bn(r.net,1)} พันล้านบาท/ปี</b>. `;
+  if(tstar.value!==null) t+=tstar.value>1?"ผลสุทธิยังเป็นบวกแม้ θ = 1 ภายใต้ค่าที่ตั้ง. ":`ผลสุทธิจะเปลี่ยนเป็นลบเมื่อ θ มากกว่า <b>${fmt(tstar.value,2)}</b>. `;
+  t+=`<br><span class="small">อ่านอย่างระวัง: ตัวเลขเป็นผลของการบัญชี IO ภายใต้สมมติฐานโครงสร้างคงที่และค่า θ ที่ผู้ใช้เลือก ไม่ใช่การพยากรณ์ และไม่สามารถบอกความเป็นเหตุและผลในโลกจริงได้</span>`;
+  $("explain").innerHTML=t;
+
+  // chart 1
+  const curve=[]; for(let i=0;i<=20;i++){ const th=i/20; curve.push([th,compute(M,inp,th).net/1000]); }
+  const palette=["#7b61ff","#f4a300","#1b9e77","#d1495b"];
+  const series=[{name:"ค่าตั้งต้น (S2, θ=0.5)",pts:baselineCurve,color:"#9aa5b8",dash:"6 5",w:2}];
+  saved.forEach((s,i)=>series.push({name:s.label,pts:s.curve,color:palette[i%4],w:2}));
+  series.push({name:"การตั้งค่าปัจจุบัน",pts:curve,color:"#1f4e9c",w:3.2});
+  const marks=[{x:inp.theta,color:"#1f4e9c",label:"θ ปัจจุบัน"}]; if(tstar.value!==null&&tstar.value<=1) marks.push({x:tstar.value,color:"#d1495b",label:"θ*"});
+  $("chartNet").innerHTML=svgLines(series,{aria:"Net เทียบ θ",marks});
+  $("legNet").innerHTML=series.map(s=>`<span><i style="background:${s.color}"></i>${s.name}</span>`).join("");
+
+  // chart 2
+  const idx=M.sectors.map((s,i)=>i).filter(i=>i!==M.e).sort((a,b)=>r.dva[a]-r.dva[b]).slice(0,10);
+  const items=idx.map(i=>{ const pct=100*r.dx[i]/M.x[i]; return {label:M.sectors[i].th, v:secMode==="bn"?r.dva[i]:pct, txt:secMode==="bn"?bn(r.dva[i],2):fmt(pct,3)+"%"}; });
+  if(r.loss===0) $("chartSec").innerHTML=`<p class="small">ไม่มีความสูญเสีย (σ = 0) จึงไม่มีสาขาที่ได้รับผลกระทบ</p>`;
+  else $("chartSec").innerHTML=svgBars(items,{aria:"สาขาที่เสียมูลค่าเพิ่มมากสุด"});
+  $("secNote").textContent=`สาขาไฟฟ้าเองเสียมูลค่าเพิ่ม ${bn(r.dva[M.e],1)} พันล้านบาท/ปี (ตัวช็อก ไม่รวมในกราฟ) • ลำดับสาขาขึ้นกับการจัดกลุ่ม 23 สาขาและโครงสร้างปี 2021`;
+
+  // table scenarios
+  let h=`<tr><th>สถานการณ์</th><th>E (TWh)</th><th>กำลังรวม (MW)</th><th>% ของ peak</th><th>σ (%)</th><th>ΔVA⁻ (พันล้าน/ปี)</th><th>ΔVA⁺ เฉลี่ย/ปี</th><th>Net</th></tr>`;
+  ["S0","S1","S2","S3"].forEach(k=>{ const q=Object.assign({},inp,{scn:k}), z=compute(M,q); h+=`<tr><td>${k}</td><td>${fmt(z.E,1)}</td><td>${fmt(z.gross,0)}</td><td>${fmt(z.pctPeak,1)}</td><td>${fmt(100*z.sigma,2)}</td><td class="neg">${bn(z.loss,1)}</td><td>${bn(z.plus/inp.nyears,1)}</td><td class="${cls(z.net)}">${bn(z.net,1)}</td></tr>`; });
+  $("tblScn").innerHTML=h;
+
+  // saved
+  renderSaved();
+
+  // MC
+  $("chartMC").innerHTML=svgHist(mc.net,{aria:"การกระจายของ Net"});
+  const sN=mc.statsNet,sL=mc.statsLoss,sE=mc.statsE;
+  $("tblMC").innerHTML=`<tr><th>ตัวชี้วัด</th><th>P5</th><th>P50</th><th>P95</th></tr>
+   <tr><td>E (TWh/ปี)</td><td>${fmt(sE.p05,1)}</td><td>${fmt(sE.p50,1)}</td><td>${fmt(sE.p95,1)}</td></tr>
+   <tr><td>ΔVA⁻ (พันล้านบาท/ปี)</td><td>${bn(sL.p05,1)}</td><td>${bn(sL.p50,1)}</td><td>${bn(sL.p95,1)}</td></tr>
+   <tr><td>Net (พันล้านบาท/ปี)</td><td>${bn(sN.p05,1)}</td><td>${bn(sN.p50,1)}</td><td>${bn(sN.p95,1)}</td></tr>
+   <tr><td colspan="4" style="text-align:left">สัดส่วนรอบที่ Net &lt; 0 = <b>${fmt(100*mc.probNeg,1)}%</b> จาก ${inp.draws.toLocaleString("en-US")} รอบ (seed ${inp.seed})</td></tr>`;
+
+  // decision
+  const ok=head.okNet&&head.okLoss&&head.okPeak, fails=[];
+  if(!head.okNet) fails.push("Net ติดลบ"); if(!head.okLoss) fails.push(`ความสูญเสีย ${bn(-r.loss,1)} เกินที่ยอมรับ ${inp.maxloss} พันล้านบาท/ปี`); if(!head.okPeak) fails.push(`กำลังรวม ${fmt(r.pctPeak,1)}% ของ peak เกินเพดาน ${inp.peakcap}%`);
+  $("decision").innerHTML= ok ? `<b class="pos">ผ่านเงื่อนไขตัวอย่างทั้ง 3 ข้อ</b> (Net ≥ 0, ความสูญเสียไม่เกินที่ยอมรับ, ไม่เกินเพดานสัดส่วนต่อ peak) ภายใต้สมมติฐานที่ตั้ง` : `<b class="neg">ไม่ผ่านเงื่อนไขตัวอย่าง:</b> ${fails.join("; ")} — ผู้กำหนดนโยบายอาจต้องพิจารณาเงื่อนไขเพิ่ม เช่น ลำดับ/เพดานการเชื่อมต่อ หรือให้ผู้ก่อต้นทุนรับภาระโครงข่าย (ข้อเสนอเชิงแนวคิดจากบทที่ 1–2)`;
+  $("tblHead").innerHTML=`<tr><th>เงื่อนไข</th><th>IT load รวมสูงสุดที่รับได้ (MW)</th></tr>
+   <tr><td>ความสูญเสียไม่เกิน ${inp.maxloss} พันล้านบาท/ปี</td><td>${Number.isFinite(head.byLoss)?fmt(head.byLoss,0):"ไม่จำกัด (σ = 0)"}</td></tr>
+   <tr><td>กำลังรวมอาคารไม่เกิน ${inp.peakcap}% ของ peak</td><td>${fmt(head.byPeak,0)}</td></tr>
+   <tr><td><b>เงื่อนไขที่เข้มกว่า (${head.binding==="loss"?"ความสูญเสีย":"สัดส่วนต่อ peak"})</b></td><td><b>${fmt(head.maxIT,0)}</b></td></tr>
+   <tr><td colspan="2" style="text-align:left" class="small">คำนวณที่ θ และ PUE ปัจจุบัน เนื่องจากแบบจำลองเป็นเชิงเส้นตามขนาดศูนย์ข้อมูล ผลสุทธิจะเป็นบวกหรือลบตามค่า θ เทียบ θ* เท่านั้น ไม่ขึ้นกับขนาด จึงใช้ headroom ตามเพดานความสูญเสียและสัดส่วนต่อ peak แทน</td></tr>`;
+}
+function renderSaved(){
+  if(!saved.length){ $("tblSaved").innerHTML=""; $("savedNote").textContent="ยังไม่มีผลที่บันทึก — กดปุ่ม ＋ บันทึกไว้เปรียบเทียบ หลังรันแต่ละสถานการณ์"; return; }
+  let h=`<tr><th>ชื่อ</th><th>E (TWh)</th><th>θ</th><th>ΔVA⁻</th><th>ΔVA⁺ เฉลี่ย/ปี</th><th>Net</th><th>θ*</th></tr>`;
+  saved.forEach(s=>{ h+=`<tr><td>${s.label}</td><td>${fmt(s.E,1)}</td><td>${s.theta}</td><td class="neg">${bn(s.loss,1)}</td><td>${bn(s.plusYr,1)}</td><td class="${s.net<0?"neg":"pos"}">${bn(s.net,1)}</td><td>${s.ts}</td></tr>`; });
+  $("tblSaved").innerHTML=h; $("savedNote").textContent="หน่วย: พันล้านบาทต่อปี เส้นของแต่ละการตั้งค่าที่บันทึกแสดงในกราฟข้อ 1";
+}
+function showMsg(el,msgs){ el.style.display=msgs.length?"block":"none"; el.innerHTML=msgs.join("<br>"); }
+
+function run(){
+  const raw=read(), errs=validate(raw);
+  showMsg($("err"),errs.map(e=>"⚠ "+e));
+  if(errs.length){ return; }
+  const res=compute(M,raw), tstar=thetaStar(M,raw), mc=runMC(M,raw), head=headroom(M,raw);
+  showMsg($("warn"),res.clamped?[`σ คำนวณได้ ${fmt(100*res.sigmaRaw,0)}% (เกิน 100%) จึงถูกจำกัดที่ 100% — ขนาดศูนย์ข้อมูลหรือ θ ใหญ่เกินกว่าที่แบบจำลองรองรับ ผลไม่ควรนำไปตีความ`]:[]);
+  lastRes=res; lastInp=raw; $("stale").style.display="none";
+  render(res,raw,mc,tstar,head);
+}
+$("run").addEventListener("click",run);
+$("reset").addEventListener("click",()=>{ write(DEFAULTS); saved=[]; secMode="bn"; $("segBn").classList.add("on"); $("segPct").classList.remove("on"); showMsg($("err"),[]); run(); });
+$("save").addEventListener("click",()=>{
+  if(!lastRes){ run(); } if(!lastRes) return;
+  if(saved.length>=4){ showMsg($("warn"),["บันทึกได้สูงสุด 4 รายการ — กด Reset เพื่อล้าง"]); return; }
+  const r=lastRes,i=lastInp, ts=thetaStar(M,i), name=`${String.fromCharCode(65+saved.length)}: ${i.scn==="CUSTOM"?"กำหนดเอง":i.scn}, θ=${i.theta}, PUE=${i.pue}`;
+  const curve=[]; for(let k=0;k<=20;k++){ curve.push([k/20,compute(M,i,k/20).net/1000]); }
+  saved.push({label:name,E:r.E,theta:i.theta,loss:r.loss,plusYr:r.plus/i.nyears,net:r.net,ts:ts.value===null?"–":(ts.value>1?">1":fmt(ts.value,2)),curve});
+  run();
+});
+$("segBn").addEventListener("click",()=>{ secMode="bn"; $("segBn").classList.add("on"); $("segPct").classList.remove("on"); if(lastInp) run(); });
+$("segPct").addEventListener("click",()=>{ secMode="pct"; $("segPct").classList.add("on"); $("segBn").classList.remove("on"); if(lastInp) run(); });
+$("fb").addEventListener("click",()=>{ if(FEEDBACK_URL) window.open(FEEDBACK_URL,"_blank","noopener"); else $("fbNote").textContent="ผู้พัฒนายังไม่ได้ตั้งลิงก์แบบประเมิน (ตัวแปร FEEDBACK_URL ใน index.html)"; });
+$("fbNote").textContent=FEEDBACK_URL?"แบบประเมินเปิดในแท็บใหม่ ใช้เวลาไม่ถึง 1 นาที":"";
+write(DEFAULTS); run();
+})();
+</script>
+</body>
+</html>
